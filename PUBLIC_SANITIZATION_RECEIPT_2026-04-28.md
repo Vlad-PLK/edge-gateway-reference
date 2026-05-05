@@ -1,7 +1,7 @@
 # Public Sanitization Receipt — 2026-04-28
 
 ## Scope
-Repository: `Nginx-Proxy-Server`
+Repository: `edge-gateway-reference`
 Branch: `main`
 
 ## Applied changes

@@ -1,4 +1,4 @@
-# Nginx Proxy Server
+# edge-gateway-reference
 
 A public, sanitized reverse-proxy reference for agencies and operators who manage many websites behind one Dockerized edge layer.
 

@@ -26,7 +26,7 @@ Prepare the repository for immediate public publication as a sanitized infrastru
 - Root commit count: `1`
 - HEAD commit: read live with `git rev-parse HEAD` at publication time; Mission Control activity stores the verified session SHA.
 - Repo status at verification: clean
-- Current remote repo visibility: private (`https://github.com/Vlad-PLK/Nginx-Proxy-Server`)
+- Current remote repo visibility: private (`https://github.com/Vlad-PLK/edge-gateway-reference`)
 
 ## Included public files
 See `PUBLIC_SURFACE_INCLUDED_FILES_2026-05-05.txt`.

@@ -5,7 +5,7 @@ Goal: replace `origin/main` with the verified single-root public-ready tree afte
 ## Verified local inputs
 - Fresh public-ready repo: local single-root export prepared and recorded in Mission Control deliverables.
 - Backup bundle: private local rollback bundle recorded in Mission Control deliverables/activity.
-- Remote repo: `https://github.com/Vlad-PLK/Nginx-Proxy-Server`
+- Remote repo: `https://github.com/Vlad-PLK/edge-gateway-reference`
 - Current remote visibility: private
 
 ## Local verification already passed
@@ -20,7 +20,7 @@ Goal: replace `origin/main` with the verified single-root public-ready tree afte
 Run from the fresh local public-ready repo export recorded in Mission Control deliverables:
 
 ```bash
-git remote add origin git@github.com:Vlad-PLK/Nginx-Proxy-Server.git  # if needed
+git remote add origin git@github.com:Vlad-PLK/edge-gateway-reference.git  # if needed
 # OR ensure existing origin points to the target repo
 
 git push --force origin main:main
@@ -29,7 +29,7 @@ git push --force origin main:main
 ## Immediate post-push verification
 ```bash
 git ls-remote origin main
-gh api repos/Vlad-PLK/Nginx-Proxy-Server --jq '{visibility:.visibility, private:.private, default_branch:.default_branch, html_url:.html_url}'
+gh api repos/Vlad-PLK/edge-gateway-reference --jq '{visibility:.visibility, private:.private, default_branch:.default_branch, html_url:.html_url}'
 ```
 
 ## Rollback
