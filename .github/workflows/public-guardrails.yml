@@ -1,0 +1,81 @@
+name: Public guardrails
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  public-guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Sensitive pattern denylist scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          files = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          files = [f for f in files if f]
+          blocked = {
+              r'/home/[^\s"\']+': 'Local home-directory path leaked into tracked content',
+              r'/Users/[^\s"\']+': 'macOS home-directory path leaked into tracked content',
+              r'-----BEGIN [A-Z ]*PRIVATE KEY-----': 'Private key material detected',
+              r'(?i)(?:api[_-]?key|access[_-]?token|secret)\s*[:=]\s*[^\s"\']+': 'Possible credential-like assignment detected',
+              r'\b(?:\d{1,3}\.){3}\d{1,3}\b': 'IPv4 literal detected, replace with documentation-safe placeholders unless intentionally public',
+          }
+          ignored_suffixes = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico', '.gz', '.zip'}
+          violations = []
+          for path_str in files:
+              path = pathlib.Path(path_str)
+              if path.suffix.lower() in ignored_suffixes:
+                  continue
+              if path_str == '.github/workflows/public-guardrails.yml':
+                  continue
+              data = path.read_text(encoding='utf-8', errors='ignore')
+              for pattern, reason in blocked.items():
+                  match = re.search(pattern, data)
+                  if match:
+                      snippet = match.group(0)
+                      if reason.startswith('IPv4 literal detected') and snippet in {'127.0.0.11', '127.0.0.1'}:
+                          continue
+                      line = data.count('\n', 0, match.start()) + 1
+                      snippet = snippet[:140].replace('\n', ' ')
+                      violations.append(f'{path_str}:{line}: {reason} :: {snippet}')
+          if violations:
+              print('Sensitive-pattern scan failed:')
+              for v in violations:
+                  print(v)
+              sys.exit(1)
+          print(f'Sensitive-pattern scan passed for {len(files)} tracked files.')
+          PY
+
+      - name: Reject tracked log and archive artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)(logs?/|.*\.(log|gz|tgz|zip))$'; then
+            echo 'Tracked runtime log or archive artifact found.'
+            exit 1
+          fi
+
+      - name: Nginx config syntax validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/ci_nginx_lint.py
+
+      - name: Markdown link sanity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/check_markdown_links.py

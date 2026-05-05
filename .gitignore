@@ -1,0 +1,29 @@
+# Runtime logs
+logs/
+
+# Local agent and tool state
+.brv/
+.omx/
+
+# Local deploy markers
+*.stamp
+.edmond-deploy-stamp
+
+# Backup and disabled config snapshots
+*.bak
+*.bak_*
+*.disabled
+conf.d/disabled/
+
+# Private ops scratch
+coming-soon/
+docs/
+scripts/
+AGENTS.md
+
+# Environment-specific vhost files not intended for public repo
+conf.d/*.ssl.conf
+conf.d/*-ip.conf
+
+# Local private configs that may exist beside public examples
+conf.d/private/

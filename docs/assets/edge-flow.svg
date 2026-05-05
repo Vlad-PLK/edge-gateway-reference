@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">High-level edge flow</title>
+  <desc id="desc">Sanitized reverse proxy edge flow from visitors through DNS and TLS to static sites and upstream containers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f2937"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="10" refY="7" orient="auto">
+      <path d="M0,0 L14,7 L0,14 z" fill="#f59e0b"/>
+    </marker>
+    <style>
+      .title { font: 700 34px Inter, Arial, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 18px Inter, Arial, sans-serif; fill: #cbd5e1; }
+      .card-title { font: 700 24px Inter, Arial, sans-serif; fill: #f8fafc; }
+      .body { font: 400 18px Inter, Arial, sans-serif; fill: #dbe4ee; }
+      .small { font: 400 15px Inter, Arial, sans-serif; fill: #94a3b8; }
+      .pill { font: 700 15px Inter, Arial, sans-serif; fill: #111827; }
+      .label { font: 600 16px Inter, Arial, sans-serif; fill: #fef3c7; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)" rx="28"/>
+  <text x="72" y="86" class="title">Sanitized edge flow for a multi-site proxy stack</text>
+  <text x="72" y="120" class="subtitle">Public-safe architecture for agency documentation, portfolio pages, and GitHub READMEs</text>
+
+  <rect x="72" y="170" width="230" height="190" rx="24" fill="url(#card)" stroke="#334155"/>
+  <text x="102" y="225" class="card-title">Visitors</text>
+  <text x="102" y="262" class="body">Browsers and API clients</text>
+  <text x="102" y="292" class="body">request:</text>
+  <text x="102" y="322" class="label">app.example.com</text>
+
+  <rect x="382" y="170" width="230" height="190" rx="24" fill="url(#card)" stroke="#334155"/>
+  <text x="412" y="225" class="card-title">DNS + TLS</text>
+  <text x="412" y="262" class="body">Placeholder host records</text>
+  <text x="412" y="292" class="body">Certificate strategy</text>
+  <text x="412" y="322" class="small">No live domains or IPs</text>
+
+  <rect x="692" y="170" width="250" height="190" rx="24" fill="url(#card)" stroke="#334155"/>
+  <text x="722" y="225" class="card-title">Reverse proxy edge</text>
+  <text x="722" y="262" class="body">Nginx container</text>
+  <text x="722" y="292" class="body">Host and path routing</text>
+  <text x="722" y="322" class="small">Validate before reload</text>
+
+  <rect x="1022" y="120" width="180" height="110" rx="20" fill="#1e3a8a" stroke="#60a5fa"/>
+  <text x="1052" y="170" class="card-title" style="font-size:22px">Static sites</text>
+  <text x="1052" y="200" class="small">Mounted public assets</text>
+
+  <rect x="1022" y="250" width="180" height="110" rx="20" fill="#065f46" stroke="#34d399"/>
+  <text x="1052" y="300" class="card-title" style="font-size:22px">Frontend apps</text>
+  <text x="1052" y="330" class="small">Container upstreams</text>
+
+  <rect x="1022" y="380" width="180" height="110" rx="20" fill="#7c2d12" stroke="#fb923c"/>
+  <text x="1052" y="430" class="card-title" style="font-size:22px">APIs</text>
+  <text x="1052" y="460" class="small">Path-based proxying</text>
+
+  <line x1="302" y1="265" x2="382" y2="265" stroke="#f59e0b" stroke-width="6" marker-end="url(#arrow)"/>
+  <line x1="612" y1="265" x2="692" y2="265" stroke="#f59e0b" stroke-width="6" marker-end="url(#arrow)"/>
+  <line x1="942" y1="205" x2="1022" y2="175" stroke="#60a5fa" stroke-width="6" marker-end="url(#arrow)"/>
+  <line x1="942" y1="265" x2="1022" y2="305" stroke="#34d399" stroke-width="6" marker-end="url(#arrow)"/>
+  <line x1="942" y1="325" x2="1022" y2="435" stroke="#fb923c" stroke-width="6" marker-end="url(#arrow)"/>
+
+  <rect x="72" y="450" width="1130" height="190" rx="28" fill="#0b1220" stroke="#334155"/>
+  <text x="102" y="505" class="card-title">Operational notes</text>
+  <circle cx="110" cy="548" r="7" fill="#f59e0b"/>
+  <text x="130" y="555" class="body">One public edge, many properties, fewer duplicated infrastructure patterns.</text>
+  <circle cx="110" cy="592" r="7" fill="#34d399"/>
+  <text x="130" y="599" class="body">Use placeholder domains, neutral host labels, and sanitized paths when publishing docs.</text>
+  <circle cx="650" cy="548" r="7" fill="#60a5fa"/>
+  <text x="670" y="555" class="body">Static sites, frontends, and APIs can share the same ingress model.</text>
+  <circle cx="650" cy="592" r="7" fill="#fb923c"/>
+  <text x="670" y="599" class="body">Run config validation before reload to reduce operational mistakes and downtime.</text>
+
+  <rect x="72" y="36" width="170" height="34" rx="17" fill="#fbbf24"/>
+  <text x="103" y="59" class="pill">PUBLIC-SAFE DIAGRAM</text>
+</svg>
