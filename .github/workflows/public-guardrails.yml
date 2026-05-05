@@ -7,9 +7,17 @@ on:
       - main
       - master
 
+permissions:
+  contents: read
+
+concurrency:
+  group: public-guardrails-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   public-guardrails:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,7 +38,10 @@ jobs:
               r'/home/[^\s"\']+': 'Local home-directory path leaked into tracked content',
               r'/Users/[^\s"\']+': 'macOS home-directory path leaked into tracked content',
               r'-----BEGIN [A-Z ]*PRIVATE KEY-----': 'Private key material detected',
-              r'(?i)(?:api[_-]?key|access[_-]?token|secret)\s*[:=]\s*[^\s"\']+': 'Possible credential-like assignment detected',
+              r'ghp_[A-Za-z0-9]{30,}': 'GitHub personal access token detected',
+              r'github_pat_[A-Za-z0-9_]{20,}': 'GitHub fine-grained token detected',
+              r'AKIA[0-9A-Z]{16}': 'AWS access key pattern detected',
+              r'(?i)(?:api[_-]?key|access[_-]?token|secret|client[_-]?secret)\s*[:=]\s*[^\s"\']+': 'Possible credential-like assignment detected',
               r'\b(?:\d{1,3}\.){3}\d{1,3}\b': 'IPv4 literal detected, replace with documentation-safe placeholders unless intentionally public',
           }
           ignored_suffixes = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico', '.gz', '.zip'}
@@ -46,7 +57,7 @@ jobs:
                   match = re.search(pattern, data)
                   if match:
                       snippet = match.group(0)
-                      if reason.startswith('IPv4 literal detected') and snippet in {'127.0.0.11', '127.0.0.1'}:
+                      if reason.startswith('IPv4 literal detected') and snippet in {'127.0.0.11', '127.0.0.1', '0.0.0.0'}:
                           continue
                       line = data.count('\n', 0, match.start()) + 1
                       snippet = snippet[:140].replace('\n', ' ')
@@ -59,12 +70,12 @@ jobs:
           print(f'Sensitive-pattern scan passed for {len(files)} tracked files.')
           PY
 
-      - name: Reject tracked log and archive artifacts
+      - name: Reject tracked log, env, and archive artifacts
         shell: bash
         run: |
           set -euo pipefail
-          if git ls-files | grep -E '(^|/)(logs?/|.*\.(log|gz|tgz|zip))$'; then
-            echo 'Tracked runtime log or archive artifact found.'
+          if git ls-files | grep -E '(^|/)(logs?/|\.env$|.*\.(log|gz|tgz|zip))$'; then
+            echo 'Tracked runtime, env, or archive artifact found.'
             exit 1
           fi
 
@@ -79,3 +90,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/check_markdown_links.py
+
+      - name: Compose validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          docker compose config > /tmp/edge-gateway-compose.rendered.yml
+          rm -f .env

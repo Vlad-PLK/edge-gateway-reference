@@ -1,27 +1,58 @@
-# Security Policy
+# Security policy
 
 ## Scope
 
-This repository is a public infrastructure reference. It should not contain live credentials, customer-private domains, certificate material, or environment-specific secrets.
+This repository is a public infrastructure reference. It must not contain live credentials, private customer domains, certificate material, host-local operator notes, or environment-specific secrets.
+
+## Security model for this repo
+
+The repository is public by design, so the repo itself needs a clear release boundary.
+
+Public-safe content:
+- generic example hostnames
+- reusable Nginx patterns
+- deployment rules and operating guidance
+- sanitized Compose and routing examples
+- CI and release guardrails
+
+Never commit:
+- `.env` files
+- real certificate or private key material
+- live IP inventories unless intentionally public
+- customer-specific routing maps
+- host-local paths under personal home directories
+- runtime logs, archives, or backup bundles
 
 ## Reporting a vulnerability
 
-If you discover a security issue in the public repository contents, open a private security advisory or contact the maintainer directly before public disclosure.
+If you find a security issue in the public repository contents, report it privately before public disclosure.
 
-Include:
-- the affected file or path
-- the potential impact
-- a minimal reproduction or explanation
-- any suggested remediation
+Preferred path:
+- open a private GitHub security advisory for this repository
 
-## Safe disclosure expectations
+If that is not possible, contact the maintainer directly with:
+- affected file or path
+- impact summary
+- reproduction or explanation
+- suggested remediation
 
-Please avoid publishing sensitive details until the maintainer has had a reasonable chance to remediate the issue.
+## Disclosure expectations
+
+Please give the maintainer reasonable time to verify and remediate the issue before publishing details.
+
+## Maintainer response expectations
+
+When a valid report lands, the maintainer should:
+1. confirm scope
+2. remove or rotate exposed material if needed
+3. patch the repository surface
+4. document the fix in the release record if the public surface changed materially
 
 ## Repository boundaries
 
 Out of scope for this public repository:
 - live production infrastructure state
-- customer-specific routing inventories
+- customer-specific topology or routing inventories
 - private certificates, tokens, or secrets
-- host-local operational notes and scratch artifacts
+- local operational notes and scratch artifacts
+- internal incident history tied to private systems

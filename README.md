@@ -1,101 +1,141 @@
 # edge-gateway-reference
 
-A public, sanitized reverse-proxy reference for agencies and operators who manage many websites behind one Dockerized edge layer.
+Public reverse-proxy reference stack for operators who need one clean Nginx edge layer in front of multiple Dockerized websites and services.
 
-This repository demonstrates how to structure a reusable Nginx gateway that can:
-- serve static sites from a shared volume
-- proxy branded frontend applications
-- forward API traffic to backend services
-- enforce validation and public-release hygiene around the infrastructure itself
+This repository is intentionally public-safe. It shows the operating pattern, not a live environment snapshot.
 
-## Why this repo matters
+## What this project is
 
-Small agencies and multi-project operators often outgrow one-app-per-host setups long before they outgrow the need for speed, consistency, and low operational overhead.
+edge-gateway-reference is a documented Nginx ingress pattern for small agencies, multi-site operators, and infra-minded freelancers who want:
+- one edge gateway for many properties
+- versioned host and path routing
+- repeatable config review instead of ad hoc server edits
+- a public reference they can share without leaking private topology
 
-This stack is designed for that middle ground:
-- one ingress layer for many properties
-- repeatable routing patterns instead of one-off server snowflakes
-- validation-before-reload as an operating rule
-- public-safe documentation that can be shared without leaking live infrastructure details
+It covers three common delivery modes in one stack:
+- static site delivery
+- frontend application proxying
+- backend and API routing
 
-## Outcomes
+## What makes it strong
 
-- Consolidates multiple websites behind one Nginx entry point
-- Supports static delivery, frontend proxying, and backend/API routing
-- Keeps host-based routing versioned and reviewable
-- Separates public examples from private environment data
-- Provides a strong portfolio/showcase artifact for infrastructure and agency operations work
+- clear separation between public examples and private runtime data
+- validation-before-reload workflow
+- read-only config mounts where practical
+- reduced container privileges and resource limits in the reference Compose stack
+- GitHub guardrails that reject common leaks and broken docs before merge
 
 ## Architecture
 
-![High-level edge flow](./docs/assets/edge-flow.svg)
-
-![Container and network flow](./docs/assets/container-network-flow.svg)
+### Request flow
 
 ```text
-Internet
-  -> HTTP/HTTPS entry point
-     -> Nginx reverse proxy container
-        -> static site directories
-        -> upstream frontend containers
-        -> upstream backend/API containers
+                        edge-gateway-reference / request flow
+
+  Internet
+      |
+      v
+  +-----------+      +-------------------+      +---------------------------+
+  | DNS + TLS | ---> | Nginx edge layer  | ---> | Route decision by host    |
+  | strategy  |      | nginx-main-proxy  |      | and path                  |
+  +-----------+      +-------------------+      +---------------------------+
+                                                        |        |        |
+                                                        |        |        |
+                                                        v        v        v
+                                                +-----------+ +--------+ +------+
+                                                | Static    | | Front- | | APIs |
+                                                | sites     | | ends   | | / WS |
+                                                +-----------+ +--------+ +------+
 ```
 
-## What’s in the repository
+### Container and network view
+
+```text
+                   edge-gateway-reference / container and network view
+
+                      +-------------------------------------------+
+                      |               Docker host                 |
+                      |                                           |
+                      |  +-----------------------------------+    |
+Public :80/:443 ----> |  | nginx-main-proxy                  |    |
+                      |  | - nginx.conf                      |    |
+                      |  | - conf.d/*.conf                   |    |
+                      |  | - read-only config mounts         |    |
+                      |  +----------------+------------------+    |
+                      |                   |                       |
+                      |     +-------------+-------------+         |
+                      |     |             |             |         |
+                      |     v             v             v         |
+                      |  static      frontend net    backend net  |
+                      |  content     app containers   api services |
+                      |  mounts      site-a-web       site-b-api   |
+                      |                                           |
+                      +-------------------------------------------+
+```
+
+For a reusable version of these diagrams, see `docs/architecture-ascii.md`.
+
+## Repository contents
 
 - `docker-compose.yml`
-  Generic Docker Compose reference stack with placeholder-safe ports, mounts, and networks
+  Reference Compose stack with environment-variable driven mounts, resource limits, and reduced privileges
+- `.env.example`
+  Public-safe variable template for adapting the stack locally
 - `nginx.conf`
   Base Nginx runtime configuration
 - `conf.d/default.conf`
   Catch-all/default host behavior
 - `conf.d/example-static-hub.conf`
-  Example static-site hub with versioned route blocks
+  Example static-site routing pattern
 - `conf.d/example-frontend-proxy.conf`
-  Example branded frontend proxy with gated admin path
+  Example frontend proxy with gated admin path
 - `conf.d/example-frontend-api.conf`
-  Example split frontend/API routing pattern
+  Example split frontend and API routing pattern
 - `conf.d/example-api-app.conf`
-  Example app with API and websocket-friendly upstream routes
+  Example app with API and websocket-friendly routes
 - `conf.d/example-spa.conf`
   Example single-page app proxy
 - `DEPLOYMENT.md`
-  Public deployment runbook
+  Public deployment guide
 - `DEPLOYMENT_RULES.md`
-  Naming, routing, and publishing conventions
-- `PUBLIC_SANITIZATION_RECEIPT_2026-04-28.md`
-  Record of the original public-hardening pass
-- `PUBLICATION_GATE_RECEIPTS_2026-05-05.md`
-  Final public-release verification receipt for the fresh main branch
+  Naming, routing, and publication rules
+- `SECURITY.md`
+  Disclosure policy and public-release boundaries
+- `CONTRIBUTING.md`
+  Contribution rules and local verification steps
 
 ## Quickstart
 
-### 1. Prepare your environment
+### 1. Clone and stage your local copy
 
-You need:
-- Docker Engine with the Compose plugin
-- DNS for the domains you intend to route
-- A TLS certificate strategy appropriate for your environment
-- A host firewall and backup strategy
+```bash
+git clone https://github.com/Vlad-PLK/edge-gateway-reference.git
+cd edge-gateway-reference
+cp .env.example .env
+```
 
-### 2. Treat the repo as a reference template
+### 2. Adapt the reference values
 
-Before first boot, review and adapt:
+Review and change:
+- `.env`
 - `docker-compose.yml`
 - `nginx.conf`
 - `conf.d/*.conf`
 
-Replace placeholder values for:
-- domains
-- upstream container names
-- filesystem mounts
-- certificate paths
+Replace example values for:
+- hostnames
+- upstream service names
+- bind addresses
+- mounted directories
+- certificate locations
 - Docker network names
 
 ### 3. Validate the stack definition
 
 ```bash
 docker compose config
+python3 scripts/check_markdown_links.py
+python3 scripts/ci_nginx_lint.py
 ```
 
 ### 4. Start the stack
@@ -104,103 +144,67 @@ docker compose config
 docker compose up -d
 ```
 
-### 5. Validate and reload Nginx
+### 5. Validate the running proxy before reloads
 
 ```bash
 docker exec nginx-main-proxy nginx -t
 docker exec nginx-main-proxy nginx -s reload
 ```
 
-## Operations model
+## Operating model
 
-Treat this repository as a lightweight edge platform rather than a one-time setup.
+Treat this as an edge control plane, not a one-off setup.
 
-Standard workflow:
-1. Add or update a site config in `conf.d/`
-2. Validate Compose and Nginx syntax
-3. Reload the proxy only after a clean config check
-4. Confirm the expected routing externally
-5. Keep runtime artifacts and environment-specific notes out of git
+Suggested workflow:
+1. Add or update one site config in `conf.d/`
+2. Run Compose validation and Nginx syntax checks
+3. Reload only after a clean validation pass
+4. Verify external routing behavior
+5. Keep private runtime notes and host-local artifacts out of git
 
-Recommended habits:
-- prefer one site per config file when practical
-- use consistent slug naming for static paths
-- remove stale config instead of layering temporary exceptions forever
-- keep public examples sanitized and private runbooks private
-- treat validation as part of every change, not an afterthought
+Good habits:
+- prefer one config file per site when practical
+- keep naming predictable across hostnames, containers, and networks
+- delete stale exceptions instead of stacking temporary fixes forever
+- keep the public repo generic and move production specifics into private runbooks
 
 ## Security posture
 
-This repository is intentionally public-facing, so the security story matters as much as the config.
+This repo is designed to be inspectable in public without exposing private infrastructure.
 
-Built-in posture:
-- containerized ingress layer
-- `no-new-privileges` enabled on services
-- health checks for key containers
-- read-only config mounts where appropriate
-- public-safe placeholders instead of live infrastructure values
-- runtime logs excluded from the public reference surface
+Baseline controls in the reference stack:
+- `no-new-privileges` on services
+- `cap_drop: [ALL]` with only `NET_BIND_SERVICE` added back for the proxy
+- read-only filesystems and tmpfs mounts where practical
+- explicit memory, CPU, and PID limits in the Compose examples
+- public-safe environment-variable templates instead of live host paths in docs
+- CI checks for sensitive patterns, tracked artifacts, invalid Nginx config, and broken markdown links
 
-Do not publish:
-- live infrastructure IPs
-- customer domain inventories that should remain private
-- certificate material
-- local user home paths
-- runtime logs
-- environment-specific backup or scratch files
+Never publish:
+- live customer domains that should remain private
+- real IP inventories
+- certificate or key material
+- host-local user paths
+- runtime logs or archives
+- private operator notes
 
-See `DEPLOYMENT_RULES.md`, `SECURITY.md`, and `PUBLICATION_GATE_RECEIPTS_2026-05-05.md` for the current release baseline.
+See `SECURITY.md` for the disclosure policy and repository boundaries.
 
-## Release highlights
+## Release and collaboration
 
-- Multi-site scale: one Dockerized Nginx edge layer coordinating static sites, frontend apps, and backend/API upstreams through one versioned control plane
-- Reliability pattern: config-first operations with validation before reload, container health checks, restart policies, and resource limits
-- Public hardening: customer-specific routing examples were replaced with generic examples and the verification gate is documented in a dated receipt
-- CI guardrails: GitHub Actions rejects sensitive patterns, tracked log/archive artifacts, broken markdown links, and invalid Nginx config
-- Agency credibility: the repo explains the operating model, deployment conventions, and public-sharing rules clearly enough to support LinkedIn, proposal, and portfolio use
+This repository is meant to be a strong public engineering artifact:
+- understandable by a client or technical reviewer
+- reusable by another operator
+- safe to cite in proposals, GitHub profiles, and LinkedIn posts
 
-## Docs index
+If you want a polished launch package around the repo, see:
+- `docs/linkedin/edge-gateway-reference-launch-kit-fr/`
 
-- [`DEPLOYMENT.md`](./DEPLOYMENT.md) — environment setup and rollout flow
-- [`DEPLOYMENT_RULES.md`](./DEPLOYMENT_RULES.md) — naming, publishing, and config conventions
-- [`SECURITY.md`](./SECURITY.md) — disclosure policy and public-release boundaries
-- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — contribution expectations for public changes
-- [`PUBLICATION_GATE_RECEIPTS_2026-05-05.md`](./PUBLICATION_GATE_RECEIPTS_2026-05-05.md) — fresh public verification receipt
-
-## Screenshot placeholders
-
-These visual sections can be reused in a LinkedIn carousel, case study, or portfolio post.
-
-### 1. High-level edge flow
-![High-level edge flow](./docs/assets/edge-flow.svg)
-
-Suggested caption:
-Single ingress, many properties: one reverse proxy layer coordinating DNS, TLS, static delivery, and upstream application routing.
-
-### 2. Container and network flow
-![Container and network flow](./docs/assets/container-network-flow.svg)
-
-Suggested caption:
-A reusable topology pattern: one proxy gateway connected only to the networks each upstream service actually needs.
-
-### 3. Social proof framing
-Suggested caption:
-Operational maturity is not just uptime. It is also the ability to sanitize, document, and present infrastructure clearly enough for public review.
-
-## CI guardrails
-
-This repository includes a GitHub Actions workflow at `.github/workflows/public-guardrails.yml` that blocks unsafe changes.
-
-Current checks:
-- sensitive-pattern denylist scan across tracked files
-- tracked runtime/log artifact detection
-- disposable-container Nginx syntax validation
-- markdown link sanity for docs and repository markdown
-
-### Local dry-run
+## Local verification checklist
 
 ```bash
+docker compose config
 python3 scripts/check_markdown_links.py
 python3 scripts/ci_nginx_lint.py
-docker compose config
+git status --short
 ```

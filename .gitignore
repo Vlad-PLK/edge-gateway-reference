@@ -17,9 +17,12 @@ conf.d/disabled/
 
 # Private ops scratch
 coming-soon/
-docs/
-scripts/
+docs/private/
+scripts/private/
 AGENTS.md
+.env
+.env.*
+!.env.example
 
 # Environment-specific vhost files not intended for public repo
 conf.d/*.ssl.conf

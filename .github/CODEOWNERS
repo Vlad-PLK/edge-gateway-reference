@@ -1,0 +1,7 @@
+# Default reviewers for changes to the public release surface.
+* @Vlad-PLK
+
+# Security and release boundaries should always be reviewed directly.
+SECURITY.md @Vlad-PLK
+.github/workflows/public-guardrails.yml @Vlad-PLK
+DEPLOYMENT_RULES.md @Vlad-PLK

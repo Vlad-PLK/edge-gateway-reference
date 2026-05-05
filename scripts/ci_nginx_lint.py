@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     replacements = {
         '/etc/nginx/certs/': '/tmp/ci-certs/etc/nginx/certs/',
+        '/etc/edge-gateway/certs/': '/tmp/ci-certs/etc/edge-gateway/certs/',
         '/etc/letsencrypt/': '/tmp/ci-certs/etc/letsencrypt/',
     }
 
