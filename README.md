@@ -1,5 +1,7 @@
 # edge-gateway-reference
 
+![edge-gateway-reference banner](./docs/assets/repo-social-banner.svg)
+
 Public reverse-proxy reference stack for operators who need one clean Nginx edge layer in front of multiple Dockerized websites and services.
 
 This repository is intentionally public-safe. It shows the operating pattern, not a live environment snapshot.

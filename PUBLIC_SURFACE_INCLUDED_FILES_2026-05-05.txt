@@ -10,6 +10,7 @@ DEPLOYMENT_RULES.md
 deploy.sh
 docker-compose.yml
 docs/architecture-ascii.md
+docs/assets/repo-social-banner.svg
 docs/linkedin/edge-gateway-reference-launch-kit-fr/00_README_START_HERE.md
 docs/linkedin/edge-gateway-reference-launch-kit-fr/01_brand_platform_narrative_fr.md
 docs/linkedin/edge-gateway-reference-launch-kit-fr/02_pilot_post_fr.md
@@ -21,7 +22,10 @@ docs/linkedin/edge-gateway-reference-launch-kit-fr/07_post_templates_fr.md
 docs/linkedin/edge-gateway-reference-launch-kit-fr/08_metrics_tracking_template.csv
 docs/linkedin/edge-gateway-reference-launch-kit-fr/09_assets_brief_fr.md
 docs/linkedin/edge-gateway-reference-launch-kit-fr/10_agent_handoff_prompt_fr.md
+docs/linkedin/edge-gateway-reference-launch-kit-fr/11_post_final_vladimir_voice_fr.md
+docs/linkedin/edge-gateway-reference-launch-kit-fr/12_launch_caption_options_fr.md
 docs/linkedin-launch-pack.md
+docs/RELEASE_NOTES_v1.0.0.md
 .env.example
 .github/CODEOWNERS
 .github/dependabot.yml
